@@ -1,0 +1,13 @@
+{
+  "tJanS": 90,
+  "tAvMs": 500,
+  "nMin": 3,
+  "pAtiv": 0.5,
+  "pEnc": 0.2,
+  "xAtiv": 0.6,
+  "xEnc": 0.4,
+  "heartbeatS": 10,
+  "portaRx": 6001,
+  "destinoM3": "127.0.0.1:6003",
+  "atualizarAbsorvidos": false
+}

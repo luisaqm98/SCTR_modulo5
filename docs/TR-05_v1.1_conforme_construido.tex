@@ -1,0 +1,474 @@
+% !TEX program = xelatex
+% TR-05 v1.1 -- Especificação de Requisitos do Módulo 5 (CEP), versão "conforme construído"
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+\usepackage[a4paper,left=2.4cm,right=2.4cm,top=2.7cm,bottom=2.5cm]{geometry}
+\usepackage{xcolor,graphicx,booktabs,longtable,tabularx,array,enumitem,amsmath,amssymb,fancyhdr,lastpage,titlesec,microtype,caption,float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{azulufu}{HTML}{2B4170}
+\usepackage[colorlinks=true,linkcolor=azulufu,citecolor=azulufu,urlcolor=azulufu]{hyperref}
+\emergencystretch=3em
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\captionsetup{font=small,labelfont=bf,labelsep=endash}
+\titleformat{\section}{\Large\bfseries\color{azulufu}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{azulufu}}{\thesubsection}{0.7em}{}
+\renewcommand{\thesection}{\arabic{section}}
+\newcommand{\apendice}[2]{\clearpage\section*{Apêndice #1 -- #2}\addcontentsline{toc}{section}{#1\quad #2}}
+
+\newcommand{\docid}{TR-05}
+\newcommand{\docver}{1.1}
+\newcommand{\docdata}{07/12/2026}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small \docid\ -- Especificação de Requisitos do Módulo 5 (CEP)}
+\fancyhead[R]{\small Versão \docver\ -- \docdata}
+\fancyfoot[L]{\small SCTR -- Eng. de Computação -- FEELT/UFU}
+\fancyfoot[R]{\small Página \thepage\ de \pageref{LastPage}}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Tper}{T_{\mathrm{per}}}\newcommand{\Tdisp}{T_{\mathrm{disp}}}
+\newcommand{\Tjan}{T_{\mathrm{jan}}}\newcommand{\Tav}{T_{\mathrm{av}}}
+\newcommand{\Nlim}{N_{\mathrm{lim}}}\newcommand{\Nenc}{N_{\mathrm{enc}}}
+\newcommand{\Nmin}{N_{\min}}\newcommand{\pativ}{p_{\mathrm{ativ}}}\newcommand{\penc}{p_{\mathrm{enc}}}
+\newcommand{\mudou}{$^{\dagger}$}   % requisito alterado na v1.1
+\newcommand{\novo}{$^{\ddagger}$}   % requisito novo na v1.1
+
+% tabela de requisitos: ID | P | Requisito | Critério | Verif.
+\newenvironment{reqt}[2]{%
+  \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{0.4cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{1.4cm}@{}}
+  \caption{#1}\label{#2}\\ \toprule
+  \textbf{ID}&\textbf{P}&\textbf{Requisito (o módulo deve\ldots)}&\textbf{Critério de aceitação}&\textbf{Verif.}\\ \midrule \endfirsthead
+  \toprule \textbf{ID}&\textbf{P}&\textbf{Requisito (o módulo deve\ldots)}&\textbf{Critério de aceitação}&\textbf{Verif.}\\ \midrule \endhead}%
+  {\bottomrule\end{longtable}}
+\newcommand{\reqq}[5]{\textbf{#1} & #2 & #3 & #4 & #5 \\[2pt]}
+
+\tikzset{
+  estado/.style={draw=azulufu, fill=azulufu!8, rounded corners=3pt, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+  bloco/.style={draw=azulufu, fill=white, rounded corners=2pt, minimum width=2.2cm, minimum height=0.8cm, align=center, font=\footnotesize},
+  thr/.style={draw=azulufu, fill=azulufu!12, rounded corners=2pt, minimum width=2.2cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+  fila/.style={draw=azulufu, fill=yellow!15, minimum width=0.9cm, minimum height=0.6cm, align=center, font=\scriptsize},
+  seta/.style={-{Stealth[length=2mm]}, thick, azulufu},
+  setat/.style={-{Stealth[length=2mm]}, thick, azulufu, dashed},
+  rot/.style={font=\scriptsize, align=center, fill=white, inner sep=1.2pt}
+}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}\centering
+\includegraphics[height=2.3cm]{logo-ufu-azul.jpg}\hfill\includegraphics[height=2.3cm]{logo-ufu-preto.jpg}\par
+\vspace{1.4cm}
+Universidade Federal de Uberlândia\\Faculdade de Engenharia Elétrica\\Engenharia de Computação\par
+\vspace{0.6cm}Sistemas Computacionais em Tempo Real (SCTR)\par
+\vspace{2.8cm}
+{\color{azulufu}\rule{\textwidth}{0.9pt}}\par\vspace{0.5em}
+{\LARGE\bfseries\color{azulufu} Especificação de Requisitos do Módulo 5}\par\vspace{0.4em}
+{\large\color{azulufu} Processamento de eventos complexos (CEP) para causas raízes\\ Módulos 5a (CEP) e 5b (gerador de pacotes)}\par\vspace{0.5em}
+{\color{azulufu}\rule{\textwidth}{0.9pt}}\par\vspace{0.9cm}
+Documento \textbf{\docid} -- Versão \docver\ (conforme construído)\par
+{\small Estrutura baseada na ISO/IEC/IEEE 29148:2018}\par
+\vfill
+\begin{tabular}{r l}
+\textbf{Autor:} & Luís Augusto Queiroz Martins\\ \textbf{Matrícula:} & 12221ECP010\\
+\textbf{Professor:} & Prof. Alan Petrônio Pinheiro\\ \textbf{Data:} & \docdata\\
+\end{tabular}\par\vspace{1.2cm}Uberlândia -- MG\\2026
+\end{titlepage}
+\setcounter{page}{2}
+\tableofcontents
+
+\section*{Histórico de versões}
+
+\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+\textbf{Versão}&\textbf{Data}&\textbf{Modificações}\\\midrule
+1.0 & 31/10/2026 & Versão inicial: requisitos funcionais, de tempo, de interface e de projeto; justificativa temporal; máquinas de estado; verificação.\\
+1.1 & \docdata & Atualização após a implementação dos módulos 5a e 5b. (i) Novos requisitos RG-08 (probabilidade de afetação por UC) e RG-09 (interface gráfica) \novo; ajustes em RG-03, RG-04, RG-07, RC-02, RC-09, RC-10, RI-04, RP-01, RP-03, RP-07 e no Apêndice B \mudou. (ii) Tabelas 8 e 9 passam a trazer, ao lado das estimativas, os valores medidos. (iii) Nova Seção 7 com a situação de cada requisito e as medições. (iv) Pontos em aberto atualizados (Apêndice C) e decisões de implementação registradas (Apêndice D). (v) Correção de formato: números decimais independentes do locale (Apêndice D, DI-08). Os critérios de aceitação dos demais requisitos não mudaram.\\
+\bottomrule\end{tabularx}
+
+\medskip\noindent Marcas: \mudou\ requisito alterado na v1.1; \novo\ requisito novo na v1.1.
+
+%==========================================================================
+\section{Introdução}
+\subsection{Propósito e escopo}
+Este documento especifica os requisitos do Módulo 5 do sistema de monitoramento de plantas elétricas de SCTR: o processamento de eventos complexos (CEP) para identificação de causas raízes em escala de cidade. O módulo tem duas partes:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{5b -- gerador de pacotes:} simula a telemetria de $\approx$300.000 unidades consumidoras (UCs) de uma cidade com as dimensões de Uberlândia e permite criar e apagar eventos (códigos numéricos) em uma área geográfica.
+\item \textbf{5a -- CEP:} recebe os pacotes, aplica duas regras CEP (cada uma em uma thread) e envia alarmes ao Módulo 3.
+\end{itemize}
+A versão 1.0 cobria apenas requisitos, justificativa temporal e máquinas de estado. A versão 1.1 acrescenta o resultado da implementação em C++ (Seção 7). Os dois módulos e os ensaios acompanham este documento no mesmo diretório de projeto.
+
+\subsection{Fronteiras e exclusões}
+O Módulo 5 não identifica curto-circuito na subestação (Módulo 2), não exibe alarmes (Módulo 3) e não atua na rede (Módulo 6). O 5b é um simulador da planta e não implementa protocolo real de medidores. Não há persistência em banco de dados, nem autenticação ou criptografia (rede de laboratório).
+
+\subsection{Convenções}
+Prioridade MoSCoW (coluna P): M -- Must, S -- Should, C -- Could. Verificação: I -- inspeção, A -- análise, D -- demonstração, T -- teste. Valores marcados com (e) são estimativas; na v1.1 as estimativas relevantes têm ao lado o valor medido. Critérios de tempo são sempre de pior caso (máximo), nunca a média. Separador decimal: vírgula.
+
+\begin{table}[H]\centering\small\caption{Definições.}
+\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+UC & Unidade consumidora (casa ou estabelecimento) com um medidor que envia telemetria.\\
+Hierarquia & Quarteirão (Q) $\subset$ trafo (T) $\subset$ alimentador (F) $\subset$ subestação (S). Cada UC pertence a um único Q.\\
+Evento & Condição identificada por código numérico inteiro de 1 a 255 (0 = normal), criada em uma área geográfica do 5b.\\
+Alarme & Resultado de uma regra CEP para um par (código de evento, nó da hierarquia); nível 1 = Q, 2 = T, 3 = F, 4 = S.\\
+$\Tper$, $\Tdisp$ & Período da telemetria de cada UC (60 s) e janela de dispersão do pacote imediato de mudança de estado (10 s).\\
+$\Tjan$, $\Tav$ & Janela de correlação (90 s) e período de avaliação periódica da Regra B (500 ms).\\
+\bottomrule\end{tabularx}\end{table}
+
+%==========================================================================
+\section{Descrição geral}
+\subsection{Contexto e arquitetura}
+A Figura~\ref{fig:ctx} mostra o contexto. O 5b gera o cadastro (topologia) e a telemetria; o 5a lê o cadastro na partida, recebe a telemetria por UDP e envia alarmes por UDP ao Módulo 3. A Figura~\ref{fig:thr} mostra as threads e filas do 5a. Os pacotes estão no Apêndice A.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=1.0cm]
+\node[bloco](op){Operador\\(CLI ou GUI)};
+\node[bloco,right=1.5cm of op,fill=azulufu!8](g){Módulo 5b\\gerador};
+\node[bloco,right=2.3cm of g,fill=azulufu!8](c){Módulo 5a\\CEP};
+\node[bloco,right=2.3cm of c](m3){Módulo 3\\monitoramento};
+\draw[seta](op)--node[rot,above]{comandos}(g);
+\draw[seta](g)--node[rot,above]{UDP :6001\\telemetria}(c);
+\draw[seta](c)--node[rot,above]{UDP :6003\\alarmes}(m3);
+\draw[setat](g.south)--++(0,-0.8)-|node[rot,pos=0.25,below]{cadastro.csv (arquivo, na partida)}(c.south);
+\end{tikzpicture}
+\caption{Contexto do Módulo 5 e interfaces externas.}\label{fig:ctx}\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[thr](rx) at (0,0){T\_RX\\recepção};
+\node[fila](q1) at (2.2,0){Q1};
+\node[thr](ta) at (4.4,0){T\_A\\Regra A};
+\node[fila](q2) at (6.6,0){Q2};
+\node[thr](tb) at (8.8,0){T\_B\\Regra B};
+\node[fila](q3a) at (4.4,-1.7){Q3a};
+\node[fila](q3b) at (8.8,-1.7){Q3b};
+\node[thr](tx) at (6.6,-3.0){T\_TX\\envio UDP};
+\node[thr](mon) at (0,-3.0){T\_MON\\log/watchdog};
+\node[font=\scriptsize](m3) at (9.6,-3.0){$\to$ M3};
+\draw[seta](rx)--(q1);\draw[seta](q1)--(ta);\draw[seta](ta)--(q2);\draw[seta](q2)--(tb);
+\draw[seta](ta)--(q3a);\draw[seta](tb)--(q3b);
+\draw[seta](q3a)|-(tx.west);\draw[seta](q3b)|-(tx.east);
+\draw[seta](tx.east)++(0,0)--++(0.55,0)--(m3.west)  ;
+\draw[setat](tb.north)--++(0,0.65)-|node[rot,pos=0.25,above]{Q4: absorver / liberar}(ta.north);
+\end{tikzpicture}
+\caption{Threads do 5a. T\_A e T\_B são as duas regras CEP; Q1 a Q4 são filas SPSC limitadas (Q4 é a fila de comandos de T\_B para T\_A, incluída na v1.1).}\label{fig:thr}\end{figure}
+
+\subsection{Modelo da planta (gerado pelo 5b)}
+\begin{table}[H]\centering\small\caption{Parâmetros da topologia aleatória e resultado obtido com a semente 42.}
+\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+Área & Retângulo de 20 km $\times$ 15 km (300 km$^2$), origem no canto inferior esquerdo, centro em (10 km; 7,5 km).\\
+Quarteirão & Grade de 100 m $\times$ 100 m (200 $\times$ 150 = 30.000 células); UCs por quarteirão com distribuição de Poisson de média $\lambda(d)$, limitado a 100; posição de cada UC sorteada dentro do quarteirão. A escala é calibrada para \textbf{exatamente 300.000 UCs}.\\
+Densidade & $\lambda(d)=\lambda_{per}+(\lambda_{cen}-\lambda_{per})e^{-d^2/2\sigma^2}$, com $d$ a distância ao centro, $\lambda_{cen}=25$, $\lambda_{per}=3$, $\sigma=4$ km (valores iniciais, ajustados pela calibração).\\
+Agrupamento & Por ladrilhos espaciais, descartando nós vazios: trafo = 3$\times$3 quarteirões, alimentador = 4$\times$4 trafos, subestação = 4$\times$4 alimentadores. \textbf{Obtido:} 29.854 Q, 3.350 T, 221 F e 20 S (33.445 nós no total, contando os Q).\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{Premissas, restrições e decisões}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{PR-01:} uma UC em evento continua enviando telemetria a cada 60 s (medidor com alimentação auxiliar), com o código do evento.
+\item \textbf{PR-02:} no 5a, a micro-rajada máxima de chegada é de 2.000 pacotes em qualquer intervalo de 10 ms.
+\item \textbf{PR-03:} Linux x86-64 com pelo menos 4 núcleos físicos; 5a e 5b em hosts conectados por loopback ou Ethernet sem perdas na rede. \emph{Os ensaios da v1.1 rodaram em uma máquina de 2 núcleos (Seção 7).}
+\item \textbf{Decisões:} UDP para telemetria e alarmes (nenhum pacote bloqueia outro); regras CEP identificadas por (código, nó); a Regra B é hierárquica, avaliada de baixo para cima, e absorve alarmes-filhos; contadores indexados diretamente por (código, quarteirão), sem alocação em tempo de execução. As decisões de implementação estão no Apêndice D.
+\end{itemize}
+
+%==========================================================================
+\section{Requisitos específicos}
+Os requisitos do professor para o Módulo 5 são: (i) gerador de pacotes com criação e remoção de eventos por área geográfica, eventos por código numérico; (ii) duas regras CEP, uma delas por concentração geográfica de pacotes de um mesmo evento, com alarme ao Módulo 3 contendo o ID de todas as casas; (iii) cada regra em uma thread. A rastreabilidade está na Seção 6.
+
+\subsection{Funcionais do gerador (5b)}
+\begin{reqt}{Requisitos funcionais do gerador (5b).}{tab:rg}
+\reqq{RG-01}{M}{gerar, a partir de uma semente, a topologia aleatória da Tabela 2 com 300.000 UCs ($\pm$1\%), densidade decrescente do centro para a periferia, e gravar o cadastro (RI-03).}{Mesma semente $\Rightarrow$ mesmo cadastro (hash). Média de UCs/quarteirão com $d\le 2$ km $\ge 5\times$ a média com $d\ge 10$ km.}{T -- VT-01}
+\reqq{RG-02}{M}{enviar a telemetria de cada UC a cada $\Tper=60$ s, com fase inicial uniforme em $[0;60)$ s por UC.}{Taxa média de $5.000\pm 50$ pkt/s em 10 min; intervalo por UC de 60 s (jitter em RT-07).}{T -- VT-02}
+\reqq{RG-03\mudou}{M}{criar evento pelo comando \code{criar <codigo> <x> <y> <raio> [prob]} (código 1--255, centro e raio em metros, raio $\ge$ 50 m, \code{prob} opcional conforme RG-08), retornando um idEvento crescente.}{Conjunto de UCs afetadas = UCs com distância $\le$ raio, em 100\% dos casos; efetivado em $\le$ 100 ms (300.000 UCs).}{T -- VT-01, VT-04}
+\reqq{RG-04\mudou}{M}{apagar evento pelo comando \code{apagar <idEvento>}, devolvendo as UCs ao código 0 nos pacotes seguintes, ou ao código do evento ativo mais recente que as cubra (sobreposição: o evento mais recente prevalece).}{Efetivado em $\le$ 100 ms; UCs voltam a código 0 (ou ao do evento sobreposto) nos pacotes seguintes.}{T -- VT-04}
+\reqq{RG-05}{M}{fazer cada UC afetada enviar um pacote imediato com o novo código em instante uniforme em $[0;\Tdisp]$ após a criação (e com código 0 após a remoção); os pacotes periódicos passam a carregar o código vigente.}{Primeiro pacote de 100\% das UCs afetadas em $\le \Tdisp+10$ ms.}{T -- VT-04}
+\reqq{RG-06}{M}{registrar em arquivo a verdade-terreno: para cada evento, os idUC afetados e os instantes de criação e remoção.}{Arquivo gerado para 100\% dos eventos dos ensaios.}{I, T -- VT-04}
+\reqq{RG-07\mudou}{S}{suportar ao menos 10 eventos simultâneos (a implementação aceita 64) e, opcionalmente, ruído: com probabilidade $p_{ruido}$ ($10^{-4}$) por pacote periódico, uma UC isolada envia um único pacote com código aleatório.}{10 eventos simultâneos sem erro; taxa de ruído medida = $p_{ruido}\pm20\%$.}{T -- VT-04}
+\reqq{RG-08\novo}{S}{aceitar, na criação do evento, a probabilidade de afetação por UC $p\in[0;1]$ (padrão 1), com sorteio independente por UC da área.}{Para áreas com $n\ge200$ UCs a fração afetada difere de $p$ em no máximo $3\sqrt{p(1-p)/n}$; com $p=1$ o comportamento é o do RG-03.}{T -- VT-04}
+\reqq{RG-09\novo}{C}{oferecer uma interface gráfica que permita selecionar a área em uma grade que se adapta ao nível escolhido (quarteirão, trafo, alimentador, subestação), preservando a seleção ao trocar de nível, e criar, listar e apagar eventos.}{Seleção de quarteirões idêntica em qualquer nível; eventos criados pela GUI aparecem na verdade-terreno como os da CLI.}{D}
+\end{reqt}
+
+\subsection{Funcionais do CEP (5a)}
+\begin{reqt}{Requisitos funcionais do CEP (5a).}{tab:rc}
+\reqq{RC-01}{M}{carregar o cadastro, construir os índices UC$\to$Q$\to$T$\to$F$\to$S e a contagem $N_q$ de UCs por quarteirão, e rejeitar cadastro inconsistente (UC duplicada, nó sem pai).}{Partida com 300.000 UCs em $\le$ 5 s; 3 cadastros corrompidos $\Rightarrow$ estado ERRO em 3 de 3.}{T -- VT-08}
+\reqq{RC-02\mudou}{M}{validar cada datagrama e descartar, contando por causa, os de JSON inválido, campo ausente, idUC desconhecido, código fora de 0--255 ou tipo inválido; contar perdas por lacunas de \code{seq}.}{1.000 pacotes inválidos $\Rightarrow$ 1.000 descartes contados e nenhuma alteração de estado.}{T -- VT-04}
+\reqq{RC-03}{M}{executar a Regra A (concentração geográfica): para cada (código, Q), manter o conjunto de UCs distintas cujo último pacote com esse código chegou nos últimos $\Tjan$; um pacote com código 0 remove a UC do conjunto; ativar o alarme de nível 1 quando $n\ge\Nlim=\min\bigl(N_q,\max(\Nmin,\lceil\pativ N_q\rceil)\bigr)$, com $\Nmin=3$ e $\pativ=0{,}5$.}{Com a verdade-terreno do 5b: 100\% dos quarteirões com $\ge\Nlim$ UCs afetadas geram alarme e nenhum quarteirão abaixo disso (incluindo ruído).}{T -- VT-04, VT-07}
+\reqq{RC-04}{M}{incluir no alarme de nível 1 o idUC de todas as UCs do conjunto no instante da emissão; reemitir (ATUALIZADO) quando o conjunto mudar, no máximo uma vez por $\Tav$; encerrar quando $n<\Nenc=\max(1,\lceil\penc N_q\rceil)$, com $\penc=0{,}2$.}{Lista emitida = conjunto de UCs afetadas cujo pacote já chegou, em 100\% dos alarmes.}{T -- VT-04}
+\reqq{RC-05}{M}{executar a Regra B (hierárquica) a cada $\Tav$, de baixo para cima (T, F, S, em uma passada): para cada nó com $N_f\ge2$ filhos, ativar o alarme (código, nó) quando o número de filhos com alarme ATIVO ou ABSORVIDO for $\ge\min\bigl(N_f,\max(2,\lceil XN_f\rceil)\bigr)$, com $X=0{,}6$; ao ativar, marcar os filhos como ABSORVIDO e listar seus idAlarme em \code{idsFilhos}.}{Evento cobrindo $\ge$ 60\% dos trafos de um alimentador $\Rightarrow$ alarme nível 3 e filhos absorvidos; abaixo disso, nenhum alarme de nível 3.}{T -- VT-06, VT-07}
+\reqq{RC-06}{M}{encerrar o alarme da Regra B quando o número de filhos com alarme for $<\lceil X_{enc}N_f\rceil$ ($X_{enc}=0{,}4$); filhos ainda ativos voltam a ATIVO (e são reemitidos) e os demais são encerrados.}{Apagar o evento $\Rightarrow$ ENCERRADO do alarme-pai e de todos os filhos, sem alarme residual.}{T -- VT-06}
+\reqq{RC-07}{M}{aplicar o ciclo de vida de alarme da Figura 4, com idAlarme único e crescente; pacotes com estado ATIVO, ATUALIZADO ou ENCERRADO; a absorção é informada apenas pelo pacote do pai.}{Sequências sintéticas percorrem TA1--TA6 com os resultados esperados.}{T -- VT-07}
+\reqq{RC-08}{S}{reenviar a cada 10 s (estado ATUALIZADO, mesmo conteúdo) os alarmes ATIVO não absorvidos, para mitigar perda de UDP.}{Durante um evento, intervalo entre reenvios $\le$ 10,5 s.}{T -- VT-06}
+\reqq{RC-09\mudou}{M}{ler os parâmetros do Apêndice B de arquivo \code{cep.json}, validá-los na partida e entrar em ERRO se algum estiver fora da faixa ou se houver chave desconhecida.}{Um valor abaixo e um acima da faixa, por parâmetro $\Rightarrow$ ERRO com o parâmetro nomeado.}{T -- VT-08}
+\reqq{RC-10\mudou}{S}{registrar a cada 10 s: pacotes recebidos, descartes por causa, perdas por \code{seq}, ocupação máxima das filas, latências máximas (RT-02, RT-03, RT-05) e alarmes por nível.}{Log presente em 100\% dos ensaios, sem chamadas de log em T\_RX e T\_A.}{D -- VT-03}
+\end{reqt}
+
+\subsection{Requisitos de tempo}
+\begin{reqt}{Requisitos de tempo.}{tab:rt}
+\reqq{RT-01}{M}{o 5a deve sustentar 20.000 pkt/s por 60 s, com perda total (socket e fila Q1) $\le$ 0,01\%.}{Perdas contadas pelo 5a e pelo kernel (\code{/proc/net/udp}) $\le$ 2 pacotes em 1.200.000.}{T -- VT-03}
+\reqq{RT-02}{M}{enfileirar o alarme da Regra A (ativação ou encerramento) em no máximo 100 ms após a recepção do datagrama que completa a condição, sob RT-01 e PR-02.}{Máximo $\le$ 100 ms em 20 eventos sob 20.000 pkt/s (\code{steady\_clock} em T\_RX e T\_A).}{A; T -- VT-05}
+\reqq{RT-03}{M}{enfileirar o alarme da Regra B em no máximo 700 ms após a recepção do pacote que completa a condição do último filho necessário.}{Máximo $\le$ 700 ms em 20 eventos de alimentador, sob 20.000 pkt/s.}{A; T -- VT-06}
+\reqq{RT-04}{M}{T\_B deve ser ativada a cada $\Tav=500$ ms (jitter $\le$ 50 ms) e ter tempo de execução de pior caso $\le$ 50 ms.}{Máximos medidos em 10 min sob carga de RT-01.}{T -- VT-03}
+\reqq{RT-05}{M}{T\_TX deve enviar cada alarme em até 20 ms após seu enfileiramento, sob 3.000 alarmes/s.}{Máximo $\le$ 20 ms em ensaio com evento cobrindo a cidade toda.}{T -- VT-06}
+\reqq{RT-06}{M}{cada thread do 5a deve usar no máximo 70\% de um núcleo sob 20.000 pkt/s.}{Utilização por thread $\le$ 70\% em 60 s.}{A; T -- VT-03}
+\reqq{RT-07}{M}{T\_GER (5b) deve enviar cada pacote com atraso $\le$ 10 ms em relação ao instante agendado em 99,9\% dos casos (máximo $\le$ 50 ms), a 5.000 e a 20.000 pkt/s.}{Atraso medido internamente (\code{steady\_clock}) em 10 min.}{T -- VT-02, VT-03}
+\reqq{RT-08}{S}{suportar pico de 40.000 pkt/s por 10 s (evento na cidade toda) com perda $\le$ 1\%.}{Perda contada $\le$ 4.000 pacotes.}{T -- VT-09}
+\end{reqt}
+
+\subsection{Requisitos de interface}
+\begin{reqt}{Requisitos de interface.}{tab:ri}
+\reqq{RI-01}{M}{trocar telemetria 5b$\to$5a por UDP unicast (porta padrão 6001, configurável), JSON UTF-8, um objeto por datagrama de até 256 bytes, com campos obrigatórios \code{versao}, \code{tipo}, \code{idUC}, \code{seq}, \code{tsMs}, \code{codigoEvento}; campos extras são ignorados.}{Validação automática de 100\% dos pacotes de VT-02 contra o Apêndice A.}{I; T -- VT-02}
+\reqq{RI-02}{M}{enviar alarmes 5a$\to$Módulo 3 por UDP (destino padrão 127.0.0.1:6003, configurável), JSON UTF-8, um objeto por datagrama de até 1.472 bytes.}{Maior alarme $\le$ 1.472 bytes.}{I; T -- VT-04}
+\reqq{RI-03}{M}{usar o cadastro em CSV com cabeçalho \texttt{idUC,\allowbreak x,\allowbreak y,\allowbreak quarteirao,\allowbreak trafo,\allowbreak alimentador,\allowbreak subestacao} (ids inteiros; x, y em metros).}{5a carrega o cadastro gerado pelo 5b sem erro.}{T -- VT-01, VT-08}
+\reqq{RI-04\mudou}{M}{oferecer a interface de linha de comando do 5b: \code{criar}, \code{apagar}, \code{listar}, \code{sair} (e, adicionalmente, \code{status} e \code{ajuda}), com resposta em stdout.}{Cada comando válido recebe resposta; inválido recebe mensagem de erro.}{D -- VT-04}
+\end{reqt}
+
+\subsection{Restrições de projeto}
+\begin{reqt}{Restrições de projeto.}{tab:rp}
+\reqq{RP-01\mudou}{M}{ser escrito em C++17 (GCC $\ge$ 11), para Linux, com \code{std::thread}, sockets UDP POSIX e CMake; código-fonte em repositório Git.}{Compilação limpa em máquina de referência (GCC 13.3, \code{-Wall -Wextra}, sem avisos). Há também script de compilação só com g++.}{I}
+\reqq{RP-02}{M}{executar cada regra CEP em thread própria (T\_A e T\_B), além de T\_RX, T\_TX e T\_MON no 5a e T\_GER e T\_CLI no 5b.}{Lista de threads (\code{ps -L}) e inspeção (as threads recebem esses nomes).}{I, D}
+\reqq{RP-03\mudou}{M}{comunicar threads por filas SPSC lock-free limitadas e pré-alocadas (Q1, Q2 e Q4 com 65.536 posições; Q3a e Q3b com 16.384), nunca bloqueando o produtor; cheia $\Rightarrow$ descartar e contar.}{Inspeção; ensaio com T\_A pausada conta descartes e T\_RX não bloqueia.}{I; T -- VT-08}
+\reqq{RP-04}{M}{não usar alocação dinâmica nem I/O de log no laço de T\_RX e T\_A: vetores por idUC e tabela de contadores \code{uint16} por (código, quarteirão) pré-alocados na partida.}{Contador de \code{malloc} (interposição) igual a zero em T\_RX e T\_A em 45 s de ensaio.}{I; T -- VT-03}
+\reqq{RP-05}{M}{usar \code{std::chrono::steady\_clock} para janelas, períodos e instrumentação.}{Inspeção do código (nenhum uso de \code{system\_clock}).}{I}
+\reqq{RP-06}{M}{implementar as máquinas de estado da Seção 5; cada thread atualiza um heartbeat a cada $\le$ 500 ms e T\_MON entra em ERRO se uma thread ficar $>$ 2 s sem heartbeat.}{Thread travada por firmware de teste $\Rightarrow$ ERRO entre 2 e 3 s.}{T -- VT-08}
+\reqq{RP-07\mudou}{S}{ter testes unitários das Regras A e B e do ciclo de vida do alarme, com sequências sintéticas de pacotes. A biblioteca GoogleTest foi substituída por executáveis de teste próprios, sem dependências (\code{test\_m5a}, \code{test\_m5b}), executados por \code{ctest}.}{Todos os testes passam; cobertura das transições TA1--TA6.}{T -- VT-07}
+\end{reqt}
+
+%==========================================================================
+\section{Justificativa temporal}
+\subsection{Carga de projeto}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item Telemetria base: 300.000/60 s = 5.000 pkt/s.
+\item Rajada de evento: 150.000 UCs (50\% da cidade) enviando um pacote disperso em $\Tdisp=10$ s: 15.000 pkt/s. Carga de projeto (RT-01): 5.000 + 15.000 = 20.000 pkt/s. Evento na cidade toda: 35.000 pkt/s, coberto por RT-08.
+\item Alarmes: 30.000 quarteirões em 10 s $\Rightarrow$ 3.000 alarmes/s (RT-05).
+\end{itemize}
+
+\subsection{Threads e utilização}
+\begin{table}[H]\centering\footnotesize\caption{Threads do 5a: estimativa de projeto (e) e valores medidos. Utilização medida a 20.000 pkt/s por 20 s sem eventos, em máquina de 2 núcleos compartilhada com o 5b.}
+\begin{tabularx}{\linewidth}{@{}l X l l l l@{}}\toprule
+Thread&Função&Ativação&C (e)&Util. (e)&Util. medida\\\midrule
+T\_RX & \code{recvmmsg} (lote 64), validação, parsing, push em Q1 & datagrama & 20 µs/pkt & 40\% & 2,7\% (207--280 ns/pkt)\\
+T\_A (Regra A) & atualiza conjuntos, testa limiar, monta alarme; expiração de $\Tjan$ & fila Q1; 500 ms & 10 µs/pkt; 5 ms/ciclo & 21\% & 9,4\%\\
+T\_B (Regra B) & varre nós T, F e S (3.591) & 500 ms & $\le$ 50 ms (17 ms) & $\le$ 10\% & 0,3\% (exec. 0,17 ms)\\
+T\_TX & serializa e envia UDP & fila Q3 & 100 µs/alarme & 30\% & 5,7\% (sem alarmes)\\
+T\_MON & log e watchdog & 10 s & $\le$ 1 ms & $\approx$0\% & 0,0\%\\
+\bottomrule\end{tabularx}\end{table}
+O custo de parsing estimado em 20 µs/pacote (e) ficou duas ordens de grandeza acima do medido, pois o 5a usa um parser dedicado aos campos fixos da telemetria, sem biblioteca JSON e sem alocação. Cada thread fica abaixo de 70\% de um núcleo (RT-06). Com a cidade inteira em alarme (teste unitário, sem rede) o ciclo de T\_B levou cerca de 5 ms e a varredura de T\_A, 0,8 ms.
+
+\subsection{Latência da Regra A (RT-02)}
+\begin{table}[H]\centering\small\caption{Pior caso da Regra A: recepção do datagrama $\to$ alarme enfileirado.}
+\begin{tabular}{@{}l l r l@{}}\toprule
+\#&Parcela&ms&Natureza\\\midrule
+P1 & Espera no socket e em Q1 (rajada de 2.000 pkt $\times$ 20 µs, PR-02) & 40,000 & Cálculo\\
+P2 & T\_A: atualização do conjunto e teste do limiar & 0,010 & Estimado (e)\\
+P3 & Montagem do alarme (até 100 UCs) & 0,500 & Estimado (e)\\
+P4 & Enfileiramento em Q3a & 0,050 & Estimado (e)\\\midrule
+& Total estimado & 40,560 & $\le$ 100 ms\\
+& \textbf{Máximo medido} (evento de 17.775 UCs, 5.000 pkt/s, 2.585 alarmes de nível 1) & \textbf{0,537} & Medido\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Latência da Regra B (RT-03)}
+O pior caso soma: alarme-filho completo em até 100 ms (RT-02) + espera até a próxima ativação de T\_B (até $\Tav=500$ ms) + tempo de execução de T\_B (até 50 ms) = 650 ms $\le$ 700 ms. A avaliação periódica (em vez de a cada pacote) limita o custo de T\_B e evita oscilação de alarmes na cascata T$\to$F$\to$S, resolvida em uma única passada. \textbf{Máximo medido:} 449 ms no ensaio de integração; como a espera por T\_B vale até $\Tav$, valores próximos de 500 ms são esperados e o limite de 700 ms deixa folga de $\approx$250 ms.
+
+\subsection{Janelas e garantia de entrega}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item $\Tjan=90$ s $\ge 1{,}5\,\Tper$ mantém na contagem uma UC que reporta de 60 em 60 s; com $\Tjan<\Tper$ o alarme oscilaria entre os pacotes periódicos.
+\item Pelo modelo do 5b, atingir 50\% das UCs de um quarteirão leva em mediana 5 s após a criação do evento ($\Tdisp/2$). Esta é latência do fenômeno simulado, não do sistema: RT-02 conta a partir do pacote que completa a condição.
+\item UDP não retransmite: \code{seq} permite ao 5a contar perdas na entrada, e o reenvio periódico de alarmes ATIVO (RC-08) limita a inconsistência no Módulo 3 a $\approx$10 s mais o tempo de rede. O tempo de rede não faz parte dos requisitos acima.
+\end{itemize}
+
+%==========================================================================
+\section{Máquinas de estado}
+\subsection{Estados do módulo (5a)}
+O 5b usa o mesmo esquema reduzido: INICIALIZACAO $\to$ EMISSAO $\to$ ENCERRADO, com ERRO por falha de cadastro, configuração ou bind.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[estado](ini) at (0,0){INICIALIZACAO};
+\node[estado](op) at (4.7,0){OPERACAO};
+\node[estado](dg) at (9.6,0){DEGRADADO};
+\node[estado](er) at (0,-3.2){ERRO};
+\node[estado](en) at (9.6,-3.2){ENCERRADO};
+\draw[seta](ini)--node[rot,above]{T02 ok}(op);
+\draw[seta]([yshift=4pt]op.east)--node[rot,above]{T04 Q1 $\ge$ 80\%}([yshift=4pt]dg.west);
+\draw[seta]([yshift=-4pt]dg.west)--node[rot,below]{T05 Q1 $<$ 20\%\\por 5 s}([yshift=-4pt]op.east);
+\draw[seta](ini)--node[rot,left]{T03 falha}(er);
+\draw[seta](op.south west)--node[rot,above left,pos=0.45]{T06 sem heartbeat\\$>$ 2 s}(er.north east);
+\draw[seta](op.south east)--node[rot,above right,pos=0.45]{T07 SIGINT / sair}(en.north west);
+\draw[seta](dg)--node[rot,right]{T07}(en);
+\draw[seta](er)--node[rot,below]{T08 log e saída $\neq$ 0}(en);
+\draw[seta,gray](-2.4,0)node[left,font=\scriptsize,black]{T01 início}--(ini.west);
+\end{tikzpicture}
+\caption{Máquina de estados do 5a. T06 vale também a partir de DEGRADADO, e T07 a partir de OPERACAO e DEGRADADO.}\label{fig:est}\end{figure}
+
+\begin{table}[H]\centering\footnotesize\caption{Transições do módulo.}
+\begin{tabularx}{\linewidth}{@{}l l X X l l@{}}\toprule
+ID&Origem&Condição&Ação&Destino&Req.\\\midrule
+T01 & --- & início do processo & ler \code{cep.json}, carregar cadastro, abrir sockets & INICIALIZACAO & RC-01, RC-09\\
+T02 & INIC. & tudo ok em $\le$ 5 s & iniciar T\_RX, T\_A, T\_B, T\_TX & OPERACAO & RC-01\\
+T03 & INIC. & cadastro ou configuração inválidos, falha de bind & registrar causa & ERRO & RC-01, RC-09\\
+T04 & OPER. & Q1 $\ge$ 80\% ou descarte & aviso no log; segue processando & DEGRADADO & RP-03\\
+T05 & DEGR. & Q1 $<$ 20\% por 5 s & --- & OPERACAO & RP-03\\
+T06 & OPER., DEGR. & thread sem heartbeat $>$ 2 s & registrar a thread & ERRO & RP-06\\
+T07 & OPER., DEGR. & SIGINT ou comando de saída & esvaziar Q3, log final ($\le$ 2 s) & ENCERRADO & RC-10\\
+T08 & ERRO & --- & parar threads, saída com código $\neq$ 0 & ENCERRADO & RP-06\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{Ciclo de vida de um alarme}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[estado](at) at (0,0){ATIVO};
+\node[estado](ab) at (7,0){ABSORVIDO};
+\node[estado](en) at (3.5,-2.8){ENCERRADO};
+\draw[seta](-2.6,0)node[left,font=\scriptsize]{TA1}--(at.west);
+\path (at) edge[seta,loop above,looseness=5] node[rot,above]{TA2 atualização / reenvio} (at);
+\draw[seta]([yshift=4pt]at.east)--node[rot,above]{TA3 pai ativado}([yshift=4pt]ab.west);
+\draw[seta]([yshift=-4pt]ab.west)--node[rot,below]{TA4 pai encerrado}([yshift=-4pt]at.east);
+\draw[seta](at.south)--node[rot,left]{TA5}(en.north west);
+\draw[seta](ab.south)--node[rot,right]{TA6}(en.north east);
+\end{tikzpicture}
+\caption{Ciclo de vida do alarme (Regras A e B).}\label{fig:alm}\end{figure}
+
+\begin{table}[H]\centering\footnotesize\caption{Transições do alarme.}
+\begin{tabularx}{\linewidth}{@{}l l X X l@{}}\toprule
+ID&Transição&Condição&Ação&Req.\\\midrule
+TA1 & $\emptyset\to$ ATIVO & A: $n\ge\Nlim$; B: filhos $\ge$ limiar & emitir ATIVO & RC-03, RC-05\\
+TA2 & ATIVO $\to$ ATIVO & conjunto ou filhos mudaram ($\le$ 1 por $\Tav$) ou 10 s & emitir ATUALIZADO & RC-04, RC-08\\
+TA3 & ATIVO $\to$ ABSORVIDO & alarme-pai ativado (Regra B) & marcar; sem pacote próprio & RC-05\\
+TA4 & ABSORVIDO $\to$ ATIVO & pai encerrado e filho acima do limiar de encerramento & emitir ATIVO & RC-06\\
+TA5 & ATIVO $\to$ ENCERRADO & A: $n<\Nenc$; B: filhos $<\lceil X_{enc}N_f\rceil$ & emitir ENCERRADO & RC-04, RC-06\\
+TA6 & ABSORVIDO $\to$ ENCERRADO & encerramento do próprio filho & emitir ENCERRADO & RC-04, RC-06\\
+\bottomrule\end{tabularx}\end{table}
+
+%==========================================================================
+\section{Verificação e rastreabilidade}
+Instrumentação: timestamps com \code{steady\_clock} em T\_RX, T\_A, T\_B e T\_TX; um receptor de teste (substituto do Módulo 3) que registra todos os alarmes com hora de recepção; verdade-terreno do 5b (RG-06) para comparação. A situação de cada ensaio na v1.1 está na Tabela~\ref{tab:vtsit}.
+
+\begin{table}[H]\centering\footnotesize\caption{Ensaios de validação e situação na v1.1.}\label{tab:vtsit}
+\begin{tabularx}{\linewidth}{@{}l p{2.6cm} X p{2.7cm}@{}}\toprule
+ID&Objetivo&Procedimento e evidência&Situação\\\midrule
+VT-01 & Topologia & Contagens por nível, densidade centro/periferia, reprodutibilidade por semente, interseção de área de evento com o cadastro. & Realizado\\
+VT-02 & Geração periódica & Taxa média, intervalo por UC, atraso de T\_GER, validação de formato (ensaio de 10 min). & Parcial: ensaios de 20 a 70 s\\
+VT-03 & Vazão e CPU & 20.000 pkt/s por 60 s: perdas, utilização por thread, máximos de T\_B, contagem de \code{malloc}, log. & Realizado em 2 núcleos\\
+VT-04 & Regra A funcional & Eventos circulares, pacotes inválidos, ruído, comandos da CLI; alarmes e listas comparados com a verdade-terreno. & Realizado, sem ruído\\
+VT-05 & Latência da Regra A & 20 eventos sob 20.000 pkt/s; máximo recepção $\to$ enfileiramento. & Parcial: 1 evento a 5.000 pkt/s\\
+VT-06 & Regra B e encerramento & Eventos cobrindo 50\% e 70\% dos trafos de um alimentador; cidade toda; absorção, encerramento, reenvio de 10 s, latência e T\_TX. & Parcial: unitário e 1 evento de integração\\
+VT-07 & Testes unitários & Sequências sintéticas das Regras A e B e das transições TA1--TA6. & Realizado: 180 verificações\\
+VT-08 & Robustez e estados & Cadastro e configuração corrompidos, Q1 cheia, thread travada, SIGINT; transições T01--T08. & Realizado\\
+VT-09 & Pico & 40.000 pkt/s por 10 s; perdas. & Realizado (só telemetria periódica)\\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\footnotesize\caption{Requisito do professor $\to$ requisitos do documento.}
+\begin{tabularx}{\linewidth}{@{}X X@{}}\toprule
+Requisito do professor & Requisitos\\\midrule
+Gerador com criar/apagar evento por área; códigos numéricos & RG-01 a RG-09, RI-04\\
+Regra CEP por concentração geográfica; alarme ao Módulo 3 com IDs das casas & RC-02 a RC-04, RI-01, RI-02, RT-01, RT-02\\
+Segunda regra (aberta): escalonamento hierárquico & RC-05, RC-06, RC-08, RT-03, RT-04\\
+Cada regra em uma thread & RP-02, RP-03, RP-04, RT-06\\
+Máquina de estados e requisitos de tempo & Seção 5, RC-07, RP-06, RT-01 a RT-08\\
+\bottomrule\end{tabularx}\end{table}
+
+%==========================================================================
+\section{Situação da implementação e medições}
+Ambiente dos ensaios: Linux x86-64, \textbf{2 núcleos}, GCC 13.3; 5a, 5b, receptor de teste e \emph{shell} na mesma máquina (loopback). Isto não cumpre PR-03 (4 núcleos); os tempos medidos tendem a piorar com mais interferência e a melhorar com núcleos dedicados, e devem ser repetidos na máquina-alvo.
+
+\begin{table}[H]\centering\footnotesize\caption{Situação de cada requisito.}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+ID&Situação&Evidência\\\midrule
+RG-01 & Atendido & 300.000 UCs exatas; mesmo hash para a mesma semente; razão centro/periferia 6,7$\times$ ($\ge$ 5); geração em milissegundos.\\
+RG-02 & Atendido & Taxa de 5.001--5.009 pkt/s; sequência contínua, sem perda. O período de 60 s por UC decorre da roda periódica (inspeção do código); o intervalo por UC não foi medido.\\
+RG-03, RG-04, RG-05 & Atendido & 100\% das UCs afetadas e restauradas; primeiro pacote em $\le\Tdisp+3$ ms; criação de evento da cidade toda (300.000 UCs) em $\approx$ 4 ms ($\le$ 100 ms).\\
+RG-06 & Atendido & \code{verdade\_terreno.jsonl} gerado em todos os ensaios.\\
+RG-07 & Parcial & 12 eventos simultâneos sem erro. Ruído implementado e registrado em \code{verdade\_ruido.jsonl}; \textbf{a taxa de ruído ($\pm$20\%) não foi ensaiada}.\\
+RG-08 & Atendido & Teste unitário da fração afetada contra $p$.\\
+RG-09 & \textbf{Não verificado} & Código escrito, mas a interface Qt \textbf{não foi compilada} (ambiente sem Qt). A lógica da grade está coberta pelos testes do núcleo.\\
+RC-01 & Atendido & Partida em 70 ms ($\le$ 5 s); 3 de 3 cadastros corrompidos rejeitados com ERRO.\\
+RC-02 & Atendido & 1.000 pacotes inválidos $\Rightarrow$ 200 por causa; 50 válidos contados; nenhum alarme gerado.\\
+RC-03, RC-04 & Atendido (sem ruído) & Integração: 712 de 712 alarmes de nível 1 esperados, nenhum a mais; listas só com UCs afetadas do próprio quarteirão. Com ruído não ensaiado.\\
+RC-05, RC-06 & Atendido & Níveis 2, 3 e 4: 76/76, 3/3 e 0/0 esperados; 791 alarmes abertos e 791 encerrados; casos de bairro e de cidade quase toda nos testes unitários.\\
+RC-07, RC-08 & Atendido & Testes unitários TA1--TA6; reenvio com intervalo $\le$ 10,5 s.\\
+RC-09 & Atendido & 14 configurações inválidas $\Rightarrow$ ERRO nomeando o parâmetro (saída com código 1).\\
+RC-10 & Atendido & Linha de estatística a cada 10 s; log só em T\_MON.\\
+RT-01 & Atendido, ressalvas & 20.013 pkt/s por 70 s: 1.400.914 pacotes, 0 perdas por \code{seq}, 0 descartes em Q1. \code{/proc/net/udp} não foi conferido.\\
+RT-02 & Parcial & 0,54 ms (1 evento, 5.000 pkt/s); não ensaiado com 20 eventos sob 20.000 pkt/s nem com a rajada de PR-02.\\
+RT-03 & Parcial & 449 ms ($\le$ 700 ms), 1 evento; não ensaiado com 20 eventos.\\
+RT-04 & Atendido & Execução de T\_B 0,17 ms e jitter 0,18 ms (integração); jitter 3,1 ms a 20.000 pkt/s por 70 s.\\
+RT-05 & Parcial & 1,4 ms ($\le$ 20 ms) com 2.847 alarmes; não ensaiado a 3.000 alarmes/s com a cidade toda.\\
+RT-06 & Atendido & Máximo de 9,4\% de um núcleo (T\_A) a 20.000 pkt/s sem eventos; não medido durante a rajada de alarmes.\\
+RT-07 & Atendido & A 20.000 pkt/s: atraso máximo 4,8 ms, 0,0000\% acima de 10 ms; a 5.000 pkt/s (ensaio anterior): 99,976\% $\le$ 10 ms, máximo 15,3 ms.\\
+RT-08 & Atendido (só periódica) & 42.857 pkt/s por 10 s, 0 perdas por \code{seq}; sem evento na cidade toda simultâneo.\\
+RI-01 a RI-04 & Atendido & Validação do formato pelo receptor de teste; maior datagrama de alarme 436 B ($\le$ 1.472).\\
+RP-01 & Parcial & C++17, GCC 13.3, CMake e script g++, sem avisos. Repositório Git é responsabilidade do autor.\\
+RP-02, RP-03, RP-05, RP-06 & Atendido & Threads nomeadas; ensaio de fila cheia (7.319 descartes, T\_RX não bloqueou); T06 em 2,0 s.\\
+RP-04 & Atendido & 0 chamadas de \code{malloc} em T\_RX, T\_A e T\_TX em 45 s, com evento de $\approx$ 18.000 UCs. T\_B aloca (11.027 chamadas); o requisito não a inclui, mas vale revisar.\\
+RP-07 & Atendido (alterado) & 68 + 180 verificações, 0 falha; ThreadSanitizer sem avisos em 5a e 5b.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{O que não foi verificado}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item A interface gráfica (RG-09) não foi compilada.
+\item Carga plena em máquina com 4 núcleos ou mais (PR-03): RT-02, RT-03, RT-05 e RT-06 com 20 eventos, rajada de 2.000 pacotes e 3.000 alarmes/s.
+\item Taxa de ruído (RG-07) e corretude da Regra A na presença de ruído (RC-03).
+\item Ensaios de 10 min (VT-02, VT-03), \code{/proc/net/udp} e rede entre máquinas distintas.
+\item Compatibilidade do formato de alarme com o Módulo 3 (PA-01).
+\end{itemize}
+
+%==========================================================================
+\apendice{A}{Formato dos pacotes}
+Todos os pacotes são objetos JSON em UTF-8, um por datagrama UDP. Timestamps em milissegundos do relógio monotônico do emissor (no 5b, desde o início da emissão). Campos desconhecidos são ignorados.
+
+\noindent\textbf{Telemetria (5b $\to$ 5a),} $\approx$110 bytes; \code{seq} é global do 5b e crescente de 1 em 1:
+\begin{quote}\footnotesize\ttfamily\{"versao":1,"tipo":"TELEMETRIA","idUC":184233,"seq":9120551,\\ "tsMs":4521377,"codigoEvento":1,"tensaoV":0.0\}\end{quote}
+
+\noindent\textbf{Alarme de nível 1, Regra A (5a $\to$ Módulo 3);} \code{estado} $\in$ \{ATIVO, ATUALIZADO, ENCERRADO\}. \code{nAfetadas} e \code{nTotal} só existem no nível 1; \code{idsUC} é omitido quando o estado é ENCERRADO:
+\begin{quote}\footnotesize\ttfamily\{"versao":1,"tipo":"ALARME","idAlarme":4021,"regra":"A","nivel":1,\\ "idNo":"Q-004512","codigoEvento":1,"estado":"ATIVO","seq":77,\\ "tsMs":4523901,"nAfetadas":14,"nTotal":22,"x":8123.4,"y":6021.7,\\ "idsUC":[184233,184240,184251]\}\end{quote}
+
+\noindent\textbf{Alarme de nível 3, Regra B (falha no alimentador F),} com os filhos absorvidos (\code{idsFilhos} também é omitido em ENCERRADO). O prefixo de \code{idNo} indica o nível: Q, T, F ou S.
+\begin{quote}\footnotesize\ttfamily\{"versao":1,"tipo":"ALARME","idAlarme":4388,"regra":"B","nivel":3,\\ "idNo":"F-017","codigoEvento":1,"estado":"ATIVO","seq":131,\\ "tsMs":4527003,"x":8010.0,"y":6100.0,"idsFilhos":[4301,4302,4309]\}\end{quote}
+
+\noindent\textbf{Comandos do 5b:} \code{criar 1 8123 6021 300 [prob]} (código 1, centro em (8.123 m; 6.021 m), raio 300 m, probabilidade de afetação opcional); \code{apagar 3}; \code{listar}; \code{status}; \code{ajuda}; \code{sair}.
+
+\apendice{B}{Parâmetros do 5a e do 5b}
+\begin{table}[H]\centering\footnotesize\caption{Parâmetros, faixas válidas e valores usados (config/cep.json e opções do 5b).}
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}\toprule
+Parâmetro&Faixa válida&Padrão&Significado\\\midrule
+tJanS ($\Tjan$) & $\ge$ 90 (até 3.600) & 90 & janela da Regra A (s)\\
+tAvMs ($\Tav$) & 100 a 5.000 & 500 & período de T\_B (ms)\\
+nMin & 1 a 20 & 3 & mínimo de UCs para alarme de Q\\
+pAtiv / pEnc & $0<\penc<\pativ\le1$ & 0,5 / 0,2 & ativação / encerramento (Regra A)\\
+xAtiv / xEnc & $0<X_{enc}<X\le1$ & 0,6 / 0,4 & ativação / encerramento (Regra B)\\
+heartbeatS & 1 a 60 & 10 & reenvio de alarmes ATIVO (s)\\
+portaRx; destinoM3 & portas 1.024 a 65.535; IP:porta & 6001; 127.0.0.1:6003 & endereços UDP\\
+atualizarAbsorvidos\mudou & verdadeiro/falso & falso & extra: alarmes ABSORVIDOS continuam enviando ATUALIZADO (falso = como TA3)\\
+\texttt{-{}-disp} ($\Tdisp$, 5b) & 1 a 60 & 10 & dispersão do pacote imediato (s)\\
+\texttt{-{}-periodo} ($\Tper$, 5b) & $\ge$ 1 & 60 & período da telemetria (s); usado nos ensaios para elevar a taxa\\
+\texttt{-{}-semente}; \texttt{-{}-ruido} (5b) & ---; 0 a 1 & 42; $10^{-4}$ & aleatoriedade e ruído\\
+\bottomrule\end{tabularx}\end{table}
+Uma chave desconhecida em \code{cep.json} é tratada como erro (RC-09).
+
+\apendice{C}{Pontos em aberto}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{PA-01 (aberto):} acordar com o responsável pelo Módulo 3 o formato do alarme (campos, porta, tratamento de ABSORVIDO). O formato do Apêndice A é a proposta do 5a.
+\item \textbf{PA-02 (parcial):} $\pativ$, $X$ e $\Tjan$ mantidos nos valores iniciais; a integração (712/712, 76/76, 3/3) não pediu ajuste. Falta a calibração com ruído (VT-04) e com 20 eventos (VT-06).
+\item \textbf{PA-03 (resolvido):} o parser dedicado aos campos fixos da telemetria foi adotado desde o início; custo medido de 0,2 a 0,3 µs/pacote contra 20 µs estimados.
+\item \textbf{PA-04 (aberto):} a máquina de ensaio tem 2 núcleos, e 5a e 5b rodaram no mesmo host (loopback). Repetir RT-01 a RT-08 em máquina com $\ge$ 4 núcleos.
+\item \textbf{PA-05 (novo):} T\_B faz alocações dinâmicas (11.027 em 45 s). Não viola RP-04, mas pode ser pré-alocada para tornar o tempo de T\_B mais previsível.
+\item \textbf{PA-06 (novo):} compilar e testar a interface gráfica do 5b (RG-09) em máquina com Qt 6.
+\end{itemize}
+
+\apendice{D}{Decisões de implementação}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{DI-01:} ao apagar um evento, as UCs voltam ao código 0 (RG-04), sem pacote de restauração com código 4.
+\item \textbf{DI-02:} o cadastro é identificado pelo hash FNV-1a de 64 bits (semente 42: \code{7523792a48e5b7fa}), exibido pelo 5b na geração.
+\item \textbf{DI-03:} sobreposição de eventos: o evento mais recente que cobre a UC define seu código; ao apagá-lo, vale o próximo mais recente, ou 0.
+\item \textbf{DI-04:} a GUI cria eventos por quarteirões selecionados (grade única de 200$\times$150 com ladrilhos de 3, 12 e 48 quarteirões para T, F e S); a CLI cria por círculo (RG-03).
+\item \textbf{DI-05:} Q4 (T\_B$\to$T\_A, comandos absorver/liberar) foi acrescentada às filas; Q2 transporta os eventos de alarme de nível 1 de T\_A para T\_B.
+\item \textbf{DI-06:} o 5a emite ENCERRADO sem lista de UCs ou de filhos, e esvazia as filas ao receber SIGINT (T07).
+\item \textbf{DI-07:} testes sem GoogleTest, para não depender de pacote externo (RP-07).
+\item \textbf{DI-08:} os números decimais dos pacotes JSON (\code{tensaoV} no 5b; \code{x} e \code{y} no 5a) são escritos com \code{std::to\_chars}, e a GUI fixa \code{LC\_NUMERIC="C"}. Motivo: o Qt aplica o locale do sistema e, em pt\_BR, \code{printf("\%.1f")} gera vírgula (\code{"tensaoV":220,4}), o que não é JSON e fazia o 5a rejeitar 100\% dos pacotes. O teste \code{test\_locale} cobre o caso (RI-01).
+\end{itemize}
+\end{document}
