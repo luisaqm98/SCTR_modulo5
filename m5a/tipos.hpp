@@ -7,7 +7,7 @@
 
 namespace m5a {
 
-constexpr int kMaxCodigos = 256;                 // códigos de evento 0..255
+constexpr int kMaxCodigos = 4;                 // códigos de evento 0..255
 constexpr int kMaxUCsPorQuart = 150;             // limite aceito no cadastro (a especificação usa 100)
 constexpr int kMaxIds = kMaxUCsPorQuart;         // ids por mensagem de nível 1
 constexpr int kMaxAlarmesA = 65535;              // alarmes de nível 1 simultâneos (slot cabe em uint16)
